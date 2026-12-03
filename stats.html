@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --deck:#141922;      /* page: pin deck at night */
+  --deck:#141922;      /* page: deep pin-deck slate */
   --lane:#1b2230;      /* panels */
   --rail:#252e3f;      /* raised: frames, chips */
   --line:#2f394b;      /* hairlines */
@@ -329,7 +329,7 @@ footer b{color:var(--pin)}
     </div>
     <div class="grid2">
       <div class="mod"><h2>Latest stop</h2><div class="latest" id="latest"></div></div>
-      <div class="mod"><h2>Big nights</h2><p class="note">Series that beat the bowler’s own average.</p><div id="bounce"></div></div>
+      <div class="mod"><h2>Standout series</h2><p class="note">Series that beat the bowler’s own average.</p><div id="bounce"></div></div>
     </div>
   </section>
   <section class="view" id="v-squads" role="tabpanel" aria-labelledby="t-squads" hidden>
@@ -431,6 +431,24 @@ var FALLBACK=[
          {n:"Tyler Rhodes",avg:213,hcp:21,g:[243,217,178]},
          {n:"Matthew Antozzeski",avg:207,hcp:26,g:[194,194,227]}],
      opp:[684,583,603]}
+   ]},
+  {stop:"Stop 5", opp:"Phoenix Fire", start:'2026-11-29', house:"Buffaloe South",
+   squads:[
+    {sq:'Scratch', lanes:'25–26',
+     us:[{n:"Scott Murray",avg:218,hcp:0,g:[212,258,187]},
+         {n:"Jeffery Price",avg:220,hcp:0,g:[228,227,200]},
+         {n:"Gary McInerney",avg:220,hcp:0,g:[279,207,168]}],
+     opp:[619,632,607]},
+    {sq:'Handicap 1', lanes:'27–28',
+     us:[{n:"Niya McLaurin",avg:162,hcp:62,g:[145,145,112]},
+         {n:"Antoine Johnson",avg:204,hcp:28,g:[196,202,155]},
+         {n:"Thomas Bernard Clark Jr.",avg:224,hcp:12,g:[209,188,158]}],
+     opp:[723,670,721]},
+    {sq:'Handicap 2', lanes:'29–30',
+     us:[{n:"Timothy Brown",avg:200,hcp:32,g:[266,197,233]},
+         {n:"Chad Styron",avg:209,hcp:24,g:[198,223,191]},
+         {n:"Matthew Antozzeski",avg:207,hcp:26,g:[192,194,257]}],
+     opp:[694,724,674]}
    ]}
 ];
 var SCHED_FB=[{"name":"Stop 1 · vs Immortals · 10AM","type":"district","start":"2026-09-13","house":"Lucky Strike Raleigh","city":"5501 Commercial Ave, Raleigh, NC"},{"name":"Stop 2 · vs Hitmen · 11AM","type":"district","start":"2026-10-04","house":"Lucky Strike Durham","city":"4508 Durham-Chapel Hill Blvd, Durham, NC"},{"name":"Stop 3 · vs The Riot Squad · 11AM","type":"district","start":"2026-10-25","house":"Bowlarena","city":"433 Western Blvd, Jacksonville, NC"},{"name":"Stop 4A · vs Motion to Strike · 10AM","type":"district","start":"2026-11-08","house":"Rocky Mount","city":"3250 N Church St, Rocky Mount, NC","dur":3},{"name":"Stop 5 · Position Round · 10:30AM","type":"district","start":"2026-11-29","house":"Buffaloe South","city":"6701 Fayetteville Rd, Raleigh, NC 27603","dur":3},{"name":"Stop 6 · vs Smash · 12PM","type":"district","start":"2026-12-13","house":"Triad Lanes","city":"21 Oak Branch Dr, Greensboro, NC 27407","dur":3},{"name":"Stop 7 · vs Outkasts · 10AM","type":"district","start":"2027-01-10","house":"Rainbow Lanes","city":"850 NC 42, Clayton, NC 27520","dur":3},{"name":"Stop 8 · Bracket Round · 10AM","type":"district","start":"2027-01-31","house":"Buffaloe Erwin","city":"100 W Jackson Blvd, Erwin, NC 28339","dur":6},{"name":"Stop 9 · vs The Aftermath · 9:30AM","type":"district","start":"2027-02-28","house":"Buffaloe North","city":"5900 Oak Forest Dr, Raleigh, NC 27616","dur":3},{"name":"Stop 10 · vs Insurgents · 11AM","type":"district","start":"2027-03-21","house":"Lucky Strike East Carolina","city":"700 Red Banks Rd, Greenville, NC 27858","dur":3},{"name":"Stop 11 · Pick’em Round · 10AM","type":"district","start":"2027-04-11","house":"Westview Lanes","city":"1700 Ward Blvd, Wilson, NC 27893","dur":6},{"name":"Stop 12B · vs Phoenix Fire · 1PM","type":"district","start":"2027-04-25","house":"B&B Lanes","city":"3003 Fort Bragg Rd, Fayetteville, NC 28303","dur":3},{"name":"Stop 13 · Position Round · 12PM","type":"district","start":"2027-05-16","house":"AMF All Star Lanes","city":"910 S. Holden Rd, Greensboro, NC 27407","dur":3}];
@@ -698,7 +716,9 @@ function heroText(ord){
   var played={}; ord.forEach(function(m){ played[m.stop]=1; });
   var last=ord.length?ord[ord.length-1]:null, nxt=schedRows().filter(function(s){ return !played[s.stop]&&(!last||s.start>last.start); })[0];
   var bits=[];
-  if(last){ var r=tmMatch(last); bits.push(r.res==='W'?('Latest: <b>beat '+esc(last.opp)+' '+r.pts+'–'+r.opts+'</b> at '+esc(last.house)+'.'):('Latest: '+esc(last.stop)+' against '+esc(last.opp)+' at '+esc(last.house)+'.')); }
+  if(last){ var r=tmMatch(last), wonSq=last.squads.filter(function(q){ var c=tmSquad(q); return c.pts>c.opts; }).map(function(q){ return q.sq+' '+tmSquad(q).pts+'–'+tmSquad(q).opts; });
+    bits.push(r.res==='W'?('Latest: <b>beat '+esc(last.opp)+' '+r.pts+'–'+r.opts+'</b> at '+esc(last.house)+'.')
+      :(wonSq.length?('Latest: <b>'+wonSq.map(esc).join(' and ')+'</b> against '+esc(last.opp)+' at '+esc(last.house)+'.'):('Latest: '+esc(last.stop)+' against '+esc(last.opp)+' at '+esc(last.house)+'.'))); }
   if(nxt) bits.push('Next up: <b>'+esc(nxt.stop)+'</b>, '+longDate(nxt.start)+' at '+esc(nxt.house)+'.');
   document.getElementById('dek').innerHTML=bits.join(' ');
   if(last)document.getElementById('season').textContent='UBA Southeast Capital, 2026–27. Through '+longDate(last.start);
@@ -719,18 +739,20 @@ function trendSVG(ord){
     s+='<text x="'+(cx+bw/2+2)+'" y="'+(y(r.opts)-6)+'" text-anchor="middle" font-size="13" font-weight="600" fill="#8f9bb0">'+r.opts+'</text>';
     s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" font-weight="600" fill="#eef1f6">'+esc(m.stop)+'</text>';
   });
-  s+='<text x="'+W+'" y="'+(y(20)-6)+'" text-anchor="end" font-size="10.5" fill="#5f6b80">20 = even split</text>';
-  return s+'</svg><div class="legend"><span><i style="background:#f0b640"></i>Slayers</span><span><i style="background:#4b5568"></i>Opponent</span></div>';
+  return s+'</svg><div class="legend"><span><i style="background:#f0b640"></i>Slayers</span><span><i style="background:#4b5568"></i>Opponent</span><span><i style="background:none;border-top:1.5px dashed #5f6b80;height:0;width:14px;border-radius:0"></i>20, an even split</span></div>';
 }
 function kpiHTML(ord){
   var R=sqRows(ord), pf=0, pins=0, c200=0, hg={v:0}, hs={v:0};
   ord.forEach(function(m){ var r=tmMatch(m); pf+=r.pts; if(r.pins>r.oppPins)pins++; });
-  nights(ord).forEach(function(x){ x.gs.forEach(function(v){ if(v>=200)c200++; if(v>hg.v)hg={v:v,n:x.n,at:x.m.stop}; }); if(x.gs.length===3&&x.ser>hs.v)hs={v:x.ser,n:x.n,at:x.m.stop}; });
+  nights(ord).forEach(function(x){
+    x.gs.forEach(function(v){ if(v>=200)c200++; if(v>hg.v)hg={v:v,who:[]}; if(v===hg.v)hg.who.push(esc(x.n)+', '+esc(x.m.stop)); });
+    if(x.gs.length===3){ if(x.ser>hs.v)hs={v:x.ser,who:[]}; if(x.ser===hs.v)hs.who.push(esc(x.n)+', '+esc(x.m.stop)); }
+  });
   var sw=R.filter(function(x){return x.sw;}).length, gw=R.reduce(function(t,x){return t+x.gw;},0);
   function k(dt,dd,sm){ return '<div><dt>'+dt+'</dt><dd>'+dd+(sm?'<small>'+sm+'</small>':'')+'</dd></div>'; }
   return k('Points won',pf,'of '+(ord.length*40))+k('Squad series won',sw,'of '+R.length)
     +k('Squad games won',gw,'of '+(R.length*3))+k('Team pinfall won',pins,'of '+ord.length)
-    +k('High game',hg.v||'—',hg.n?esc(hg.n)+', '+esc(hg.at):'')+k('High series',hs.v||'—',hs.n?esc(hs.n)+', '+esc(hs.at):'')
+    +k('High game',hg.v||'—',(hg.who||[]).join('<br>'))+k('High series',hs.v||'—',(hs.who||[]).join('<br>'))
     +k('200+ games',c200,'')+k('Bowlers used',Object.keys(pairs(ord).apps).length,'');
 }
 function srcHTML(ord){
